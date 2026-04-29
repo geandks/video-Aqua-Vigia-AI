@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaVigia IA - Pitch de Negócios</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #000;
+            overflow: hidden;
+        }
+        .video-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+        .slide {
+            width: 100%;
+            height: 100%;
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+        .slide.active {
+            display: flex;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .slide img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.95);
+            padding: 20px 40px;
+            border-radius: 50px;
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.7);
+        }
+        .controls button {
+            background: linear-gradient(135deg, #2196F3 0%, #00BCD4 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        .controls button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.6);
+        }
+        .timer {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.95);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 32px;
+            font-weight: bold;
+            z-index: 1000;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.7);
+        }
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 6px;
+            background: linear-gradient(90deg, #2196F3 0%, #00BCD4 100%);
+            z-index: 1001;
+            transition: width 0.3s;
+            box-shadow: 0 2px 10px rgba(33, 150, 243, 0.8);
+        }
+        .slide-number {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0,0,0,0.95);
+            color: white;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 24px;
+            z-index: 1000;
+            font-weight: bold;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.7);
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="video-container">
+    <!-- SLIDES -->
+    <div class="slide active"><img src="slide1.png" alt="Slide 1"></div>
+    <div class="slide"><img src="slide2.png" alt="Slide 2"></div>
+    <div class="slide"><img src="slide3.png" alt="Slide 3"></div>
+    <div class="slide"><img src="slide4.png" alt="Slide 4"></div>
+    <div class="slide"><img src="slide5.png" alt="Slide 5"></div>
+    <div class="slide"><img src="slide6.png" alt="Slide 6"></div>
+    <div class="slide"><img src="slide7.png" alt="Slide 7"></div>
+    <div class="slide"><img src="slide8.png" alt="Slide 8"></div>
+    <div class="slide"><img src="slide9.png" alt="Slide 9"></div>
+    <div class="slide"><img src="slide10.png" alt="Slide 10"></div>
+    <div class="slide"><img src="slide11.png" alt="Slide 11"></div>
+    <div class="slide"><img src="slide12.png" alt="Slide 12"></div>
+</div>
+
+<!-- ÁUDIOS LOCAIS -->
+<audio id="audio1" src="slide01.mp3" preload="auto"></audio>
+<audio id="audio2" src="slide02.mp3" preload="auto"></audio>
+<audio id="audio3" src="slide03.mp3" preload="auto"></audio>
+<audio id="audio4" src="slide04.mp3" preload="auto"></audio>
+<audio id="audio5" src="slide05.mp3" preload="auto"></audio>
+<audio id="audio6" src="slide06.mp3" preload="auto"></audio>
+<audio id="audio7" src="slide07.mp3" preload="auto"></audio>
+<audio id="audio8" src="slide08.mp3" preload="auto"></audio>
+<audio id="audio9" src="slide09.mp3" preload="auto"></audio>
+<audio id="audio10" src="slide10.mp3" preload="auto"></audio>
+<audio id="audio11" src="slide11.mp3" preload="auto"></audio>
+<audio id="audio12" src="skide12.mp3" preload="auto"></audio>
+
+<!-- CONTROLES -->
+<div class="controls">
+    <button onclick="startPresentation()" id="playBtn">▶️ Iniciar</button>
+    <button onclick="pausePresentation()" id="pauseBtn" style="display:none;">⏸️ Pausar</button>
+    <button onclick="restartPresentation()">🔄 Reiniciar</button>
+</div>
+
+<div class="timer" id="timer">00:00</div>
+<div class="slide-number" id="slideNumber">1 / 12</div>
+
+<script>
+    const slides = document.querySelectorAll('.slide');
+    const audios = [
+        document.getElementById('audio1'),
+        document.getElementById('audio2'),
+        document.getElementById('audio3'),
+        document.getElementById('audio4'),
+        document.getElementById('audio5'),
+        document.getElementById('audio6'),
+        document.getElementById('audio7'),
+        document.getElementById('audio8'),
+        document.getElementById('audio9'),
+        document.getElementById('audio10'),
+        document.getElementById('audio11'),
+        document.getElementById('audio12')
+    ];
+    
+    let currentSlide = 0;
+    let isPlaying = false;
+    let totalTime = 0;
+    let timerInterval = null;
+    
+    function showSlide(index) {
+        slides.forEach(s => s.classList.remove('active'));
+        slides[index].classList.add('active');
+        currentSlide = index;
+        document.getElementById('slideNumber').textContent = `${index + 1} / 12`;
+    }
+    
+    function playAudio(index) {
+        // Pausar todos os áudios
+        audios.forEach(a => {
+            a.pause();
+            a.currentTime = 0;
+        });
+        
+        const currentAudio = audios[index];
+        
+        // Tentar reproduzir o áudio
+        currentAudio.play()
+            .then(() => {
+                console.log(`✅ Reproduzindo áudio ${index + 1}`);
+            })
+            .catch(err => {
+                console.error(`❌ Erro áudio ${index + 1}:`, err);
+                // Continuar mesmo com erro
+                setTimeout(() => {
+                    if (index < 11 && isPlaying) {
+                        showSlide(index + 1);
+                        playAudio(index + 1);
+                    }
+                }, 3000); // Avançar após 3 segundos se houver erro
+            });
+        
+        // Quando áudio terminar, avançar
+        currentAudio.onended = () => {
+            if (index < 11 && isPlaying) {
+                setTimeout(() => {
+                    showSlide(index + 1);
+                    playAudio(index + 1);
+                }, 500); // Delay de 0.5s entre slides
+            } else if (index === 11) {
+                // Apresentação concluída
+                pausePresentation();
+                setTimeout(() => {
+                    alert('✅ Apresentação concluída! 🎉\n\nDuração total: ' + formatTime(totalTime));
+                }, 500);
+            }
+        };
+    }
+    
+    function startPresentation() {
+        isPlaying = true;
+        document.getElementById('playBtn').style.display = 'none';
+        document.getElementById('pauseBtn').style.display = 'inline-block';
+        
+        showSlide(0);
+        playAudio(0);
+        
+        // Iniciar timer
+        timerInterval = setInterval(() => {
+            totalTime++;
+            document.getElementById('timer').textContent = formatTime(totalTime);
+            
+            // Progresso estimado (270s = 4min30s)
+            const progress = Math.min((totalTime / 270) * 100, 100);
+            document.getElementById('progressBar').style.width = progress + '%';
+        }, 1000);
+    }
+    
+    function pausePresentation() {
+        isPlaying = false;
+        if (audios[currentSlide]) {
+            audios[currentSlide].pause();
+        }
+        clearInterval(timerInterval);
+        document.getElementById('playBtn').style.display = 'inline-block';
+        document.getElementById('pauseBtn').style.display = 'none';
+        document.getElementById('playBtn').textContent = '▶️ Continuar';
+    }
+    
+    function restartPresentation() {
+        isPlaying = false;
+        audios.forEach(a => {
+            a.pause();
+            a.currentTime = 0;
+        });
+        clearInterval(timerInterval);
+        totalTime = 0;
+        showSlide(0);
+        document.getElementById('timer').textContent = '00:00';
+        document.getElementById('progressBar').style.width = '0%';
+        document.getElementById('playBtn').style.display = 'inline-block';
+        document.getElementById('pauseBtn').style.display = 'none';
+        document.getElementById('playBtn').textContent = '▶️ Iniciar';
+    }
+    
+    function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    
+    // Atalhos de teclado
+    document.addEventListener('keydown', (e) => {
+        if (e.key === ' ') {
+            e.preventDefault();
+            if (isPlaying) {
+                pausePresentation();
+            } else {
+                if (totalTime === 0) {
+                    startPresentation();
+                } else {
+                    // Continuar
+                    isPlaying = true;
+                    playAudio(currentSlide);
+                    document.getElementById('playBtn').style.display = 'none';
+                    document.getElementById('pauseBtn').style.display = 'inline-block';
+                    timerInterval = setInterval(() => {
+                        totalTime++;
+                        document.getElementById('timer').textContent = formatTime(totalTime);
+                        const progress = Math.min((totalTime / 270) * 100, 100);
+                        document.getElementById('progressBar').style.width = progress + '%';
+                    }, 1000);
+                }
+            }
+        } else if (e.key === 'Escape') {
+            restartPresentation();
+        } else if (e.key === 'f' || e.key === 'F') {
+            toggleFullscreen();
+        }
+    });
+    
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+        } else {
+            document.exitFullscreen();
+        }
+    }
+    
+    // Log de inicialização
+    console.log('🎬 AquaVigia IA - Pitch de Negócios');
+    console.log('📊 12 slides + 12 áudios');
+    console.log('⌨️ Atalhos:');
+    console.log('  ESPAÇO: Play/Pause');
+    console.log('  ESC: Reiniciar');
+    console.log('  F: Tela cheia');
+</script>
+
+</body>
+</html>
